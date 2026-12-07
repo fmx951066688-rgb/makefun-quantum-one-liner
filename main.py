@@ -1,25 +1,32 @@
-"""One-line entry for make.fun bounty
-u-adzinsyariif-quantum-one-liner-sprint-fbe18676
-(Quantum One-Liner Sprint).
+"""One-line entry for the make.fun bounty.
 
-Writes the entry line to $MAKEFUN_OUTPUT_DIR/entry.txt.
-Python 3.13, standard library only; no network.
-Deterministic: the same bytes on every run.
+Bounty: Quantum One-Liner Sprint
+(u-adzinsyariif-quantum-one-liner-sprint-fbe18676).
+
+This program writes its single line to $MAKEFUN_OUTPUT_DIR/entry.txt.
+Standard library only, no network, deterministic output.
 """
 
 import os
+from pathlib import Path
 
-LINE = "Schrödinger's cat filed a bug report: the feature is both shipped and not shipped until someone opens the ticket — so nobody opens the ticket."
+LINE = "Schrödinger's cat filed a bug report: the feature is both shipped and not shipped until someone opens the ticket — so the team voted never to open it."
+
+
+def emit(text: str) -> Path:
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    entry = out_dir / "entry.txt"
+    with entry.open("wb") as f:
+        f.write(text.encode("utf-8"))
+    entry.chmod(0o644)
+    return entry
 
 
 def main() -> None:
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="") as f:
-        f.write(LINE)
-    os.chmod(path, 0o644)
+    entry = emit(LINE)
     print(LINE)
+    print(f"wrote {entry} ({len(LINE)} chars)")
 
 
 if __name__ == "__main__":
